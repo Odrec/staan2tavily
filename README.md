@@ -80,6 +80,8 @@ Other endpoints:
 TAVILY_API_KEY=<the client key for LibreChat>
 TAVILY_SEARCH_URL=http://staan2tavily:8080/search
 TAVILY_EXTRACT_URL=http://staan2tavily:8080/extract
+# optional, see "How much of each page the model sees" below
+SEARCH_CHUNK_SIZE=1000
 ```
 
 `librechat.yaml`:
@@ -103,6 +105,28 @@ webSearch:
 - `allowedAddresses` is needed because the service has a private address. It cannot reference environment variables.
 - `maxResults: 10` because Staan always returns and bills 10 results.
 - `scraperTimeout: 15000` leaves enough time for local fetches. `EXTRACT_TIMEOUT` (12 s) stays below it.
+
+### How much of each page the model sees
+
+Without a reranker, LibreChat does not pass the extracted page to the model. It first collapses blank lines, then splits the page into chunks of 150 characters, keeps the first 5 and widens each by about 300 characters. These highlights overlap heavily, so the model sees only about the first 1,000 characters of each page.
+
+Staan's passages are long, often close to 1,000 characters each. With LibreChat's defaults, the model therefore sees roughly the first passage of each page; the others are cut off.
+
+LibreChat reads the chunk size from its environment: `SEARCH_CHUNK_SIZE` (default 150), `SEARCH_CHUNK_OVERLAP` (default 50) and `SEARCH_MAX_CONTENT_LENGTH` (default 50,000). They go in LibreChat's `.env`; there are no `librechat.yaml` options for them. Measured on sample pages:
+
+| `SEARCH_CHUNK_SIZE` | Characters from the start of the page the model sees | Characters sent per page |
+| --- | --- | --- |
+| 150 (default) | about 800–1,000 | about 3,300 |
+| 400 | about 1,600–2,000 | about 4,800 |
+| 1000 | about 3,900–4,900 (all 5 passages in `relevant` mode) | about 7,200 |
+
+Consequences:
+
+- With `SEARCH_CHUNK_SIZE=1000` and `EXTRACT_CONTENT_MODE=relevant`, the model gets all of Staan's passages. This costs about twice the input tokens per search.
+- With LibreChat's default chunk size, `STAAN_MAX_SNIPPETS=1` or `2` loses nothing and makes the search results shorter.
+- With the default chunk size, `relevant-first` shows the model the same text as `relevant`, because the full page comes after the cut-off.
+
+These figures come from `@librechat/agents` on `main` as of December 2026. If LibreChat changes its chunking or a reranker is configured, consider `EXTRACT_CONTENT_MODE=full`.
 
 ## Evaluation
 
