@@ -101,7 +101,7 @@ func Load(lookup func(string) (string, bool)) (*Config, error) {
 		StaanMarket:      strings.ToLower(p.str("STAAN_MARKET", "de-de")),
 		StaanMaxSnippets: p.intRange("STAAN_MAX_SNIPPETS", 5, 1, 10),
 		StaanMinScore:    p.float("STAAN_MIN_SCORE", 0.1),
-		StaanTimeout:     p.duration("STAAN_TIMEOUT", 10*time.Second),
+		StaanTimeout:     p.duration("STAAN_TIMEOUT", 13*time.Second),
 
 		MaxResults:   p.intRange("MAX_RESULTS", 10, 1, 20),
 		SkipVariants: p.boolean("SKIP_VARIANTS", true),

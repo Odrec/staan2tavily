@@ -16,7 +16,7 @@ func TestDefaults(t *testing.T) {
 		t.Fatal(err)
 	}
 	if c.ListenAddr != ":8080" || c.StaanMode != ModeAI || c.StaanMarket != "de-de" ||
-		c.StaanMaxSnippets != 5 || c.StaanMinScore != 0.1 || c.MaxResults != 10 || !c.SkipVariants ||
+		c.StaanMaxSnippets != 5 || c.StaanMinScore != 0.1 || c.StaanTimeout != 13*time.Second || c.MaxResults != 10 || !c.SkipVariants ||
 		c.ExtractContentMode != ContentRelevant || c.ExtractTimeout != 12*time.Second ||
 		c.CacheTTL != 10*time.Minute || c.CacheMaxBytes != 64<<20 || c.FetchMaxBytes != 5<<20 ||
 		c.FetchConcurrency != 8 || len(c.FetchAllowedPorts) != 2 || c.LogQueries {

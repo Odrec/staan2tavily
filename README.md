@@ -37,7 +37,7 @@ All settings are environment variables.
 | `STAAN_MARKET` | `de-de` | Market used when the request has no known `country` |
 | `STAAN_MAX_SNIPPETS` | `5` | Passages per result (1 to 10) |
 | `STAAN_MIN_SCORE` | `0.1` | Minimum passage score |
-| `STAAN_TIMEOUT` | `10s` | Timeout for Staan calls |
+| `STAAN_TIMEOUT` | `13s` | Timeout for Staan calls. Stays below LibreChat's 15 s search timeout, so clients get a proper error. In AI mode Staan fetches the result pages live, so one slow website can delay the whole answer |
 | `MAX_RESULTS` | `10` | Upper limit for `max_results`. Above 10, a second Staan call is made, which doubles the cost |
 | `SKIP_VARIANTS` | `true` | Answer image and news requests with empty results |
 | `EXTRACT_CONTENT_MODE` | `relevant` | `relevant` (passages only), `relevant-first` (passages, then the full page) or `full` (full page only) |
