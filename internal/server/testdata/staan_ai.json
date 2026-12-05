@@ -1,0 +1,34 @@
+{
+  "search_id": "01906c9e-0000-7000-8000-000000000001",
+  "query": { "q": "uni osnabrück", "market": "de-de", "count": 10, "offset": 0 },
+  "web": {
+    "results": [
+      {
+        "title": "Universität Osnabrück",
+        "url": "https://www.uni-osnabrueck.de/",
+        "snippet": "Plain snippet one",
+        "published_date": "2024-09-10T00:00:00.000Z",
+        "favicon_url": "https://www.uni-osnabrueck.de/favicon.ico",
+        "extra_snippets": [
+          { "chunk": "Passage one about the university.", "score": 0.91 },
+          { "chunk": "Passage two about studying.", "score": 0.52 }
+        ],
+        "full_content": { "text": "# Universität Osnabrück\n\nFull page text.", "format": "markdown", "length": 40 }
+      },
+      {
+        "title": "Only full content",
+        "url": "https://example.com/full",
+        "snippet": "Plain snippet two",
+        "extra_snippets": [],
+        "full_content": { "text": "# Full only\n\nNo passage reached min_score.", "format": "markdown", "length": 41 }
+      },
+      {
+        "title": "Fetch failed",
+        "url": "https://example.org/failed",
+        "snippet": "Plain snippet three",
+        "extra_snippets": [],
+        "full_content": { "text": "", "format": "markdown", "length": 0 }
+      }
+    ]
+  }
+}

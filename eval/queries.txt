@@ -1,0 +1,40 @@
+# Queries for staan-eval: one per line, # starts a comment.
+# Each query costs one Staan call per mode.
+
+# University topics (German)
+Bewerbungsfristen Masterstudium Universität Osnabrück
+Semesterbeitrag Uni Osnabrück Wintersemester
+Wie beantrage ich ein Urlaubssemester in Niedersachsen?
+BAföG Antrag online Voraussetzungen 2026
+Promotionsordnung Fachbereich Humanwissenschaften Osnabrück
+Erasmus Auslandssemester Bewerbung Ablauf
+Barrierefreiheit Lehrveranstaltungen Hochschule Leitfaden
+Deutschlandsemesterticket Studierende Kosten
+
+# University topics (English)
+University of Osnabrück international students housing
+how to cite a website in APA 7th edition
+open access publishing fees Germany DEAL agreement
+research data management plan DFG requirements
+
+# Current events
+Bundestag aktuelle Gesetzesvorhaben Bildung
+Klimakonferenz Ergebnisse
+Niedersachsen Landesregierung Hochschulfinanzierung
+EU AI Act Umsetzung Zeitplan
+latest results European elections turnout
+inflation rate euro area latest figures
+
+# Technical questions
+Python asyncio gather vs TaskGroup
+PostgreSQL index for JSONB containment queries
+Go context cancellation best practices
+Kubernetes liveness vs readiness probe
+Wie richte ich SSH Schlüssel unter Windows ein?
+Moodle Kurs sichern und wiederherstellen
+LaTeX Literaturverzeichnis biblatex deutsch
+Opencast video upload API
+git rebase interactive squash commits
+Linux Festplatte voll finden welche Ordner groß sind
+WLAN eduroam einrichten Android
+regex match email address
