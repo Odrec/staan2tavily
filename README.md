@@ -82,9 +82,32 @@ All settings are environment variables.
 | `FETCH_MAX_BYTES` | `5242880` | Size limit per page |
 | `FETCH_CONCURRENCY` | `8` | Parallel fetches per `/extract` call |
 | `FETCH_ALLOWED_PORTS` | `80,443` | Allowed target ports |
-| `FETCH_BLOCKED_CIDRS` | loopback, private, link-local, CGNAT, multicast and similar | Blocked IP ranges, comma-separated. Setting this replaces the whole default list |
+| `FETCH_BLOCKED_CIDRS` | see [below](#blocked-ip-ranges) | Blocked IP ranges, comma-separated. Setting this replaces the whole default list |
 | `FETCH_USER_AGENT` | `staan2tavily/1.0 (+https://example.invalid/contact)` | User-Agent of the local fetch. Set a real contact URL |
 | `LOG_QUERIES` | `false` | Log search queries and full extract URLs. Otherwise only hosts are logged |
+
+### Blocked IP ranges
+
+By default, the local fetch never connects to these ranges:
+
+| Range | Purpose |
+| --- | --- |
+| `0.0.0.0/8` | "This" network, includes the unspecified address |
+| `127.0.0.0/8` | Loopback |
+| `10.0.0.0/8` | Private |
+| `172.16.0.0/12` | Private |
+| `192.168.0.0/16` | Private |
+| `100.64.0.0/10` | Carrier-grade NAT |
+| `169.254.0.0/16` | Link-local, includes cloud metadata services |
+| `224.0.0.0/4` | Multicast |
+| `255.255.255.255/32` | Broadcast |
+| `::/128` | Unspecified |
+| `::1/128` | Loopback |
+| `fc00::/7` | Unique local |
+| `fe80::/10` | Link-local |
+| `ff00::/8` | Multicast |
+
+The check runs on the resolved address before every connection, including redirects. IPv4-mapped IPv6 addresses (`::ffff:a.b.c.d`) and NAT64 addresses (`64:ff9b::/96`) are checked as the IPv4 address they contain. If you set `FETCH_BLOCKED_CIDRS`, start from this list and add your own ranges, or the default protection is lost.
 
 ## API
 
