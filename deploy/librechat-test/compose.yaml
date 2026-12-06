@@ -1,0 +1,56 @@
+# Local test setup: LibreChat v0.8.9 with staan2tavily as its Tavily
+# search and scraper provider. See README.md in this directory.
+name: staan2tavily-test
+
+services:
+  staan2tavily:
+    build: ../..
+    environment:
+      MAPPER_API_KEYS: librechat:${MAPPER_KEY:?set MAPPER_KEY in .env}
+      STAAN_API_KEY: ${STAAN_API_KEY:?set STAAN_API_KEY in .env}
+      EXTRACT_CONTENT_MODE: ${EXTRACT_CONTENT_MODE:-relevant}
+      STAAN_MAX_SNIPPETS: ${STAAN_MAX_SNIPPETS:-5}
+      LOG_QUERIES: "true"
+    ports:
+      - "127.0.0.1:18080:8080" # for /debug/vars from the host
+
+  mongodb:
+    image: docker.io/library/mongo:8.0.20
+    command: mongod --noauth
+    volumes:
+      - mongodb:/data/db
+
+  librechat:
+    image: registry.librechat.ai/librechat-ai/librechat:v0.8.9
+    depends_on:
+      - mongodb
+      - staan2tavily
+    ports:
+      - "127.0.0.1:3080:3080"
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3080"
+      MONGO_URI: mongodb://mongodb:27017/LibreChat
+      DOMAIN_CLIENT: http://localhost:3080
+      DOMAIN_SERVER: http://localhost:3080
+      CREDS_KEY: ${CREDS_KEY:?run ./init-env.sh}
+      CREDS_IV: ${CREDS_IV:?run ./init-env.sh}
+      JWT_SECRET: ${JWT_SECRET:?run ./init-env.sh}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?run ./init-env.sh}
+      ALLOW_REGISTRATION: "true"
+      ALLOW_EMAIL_LOGIN: "true"
+      ALLOW_UNVERIFIED_EMAIL_LOGIN: "true"
+      ALLOW_SOCIAL_LOGIN: "false"
+      ALLOW_SOCIAL_REGISTRATION: "false"
+      SEARCH: "false"
+      LLM_API_KEY: ${LLM_API_KEY:?set LLM_API_KEY in .env}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://litellm-virtuos-openstack.uni-osnabrueck.de/v1}
+      TAVILY_API_KEY: ${MAPPER_KEY}
+      TAVILY_SEARCH_URL: http://staan2tavily:8080/search
+      TAVILY_EXTRACT_URL: http://staan2tavily:8080/extract
+      SEARCH_CHUNK_SIZE: ${SEARCH_CHUNK_SIZE:-150}
+    volumes:
+      - ./librechat.yaml:/app/librechat.yaml:ro,Z
+
+volumes:
+  mongodb:
