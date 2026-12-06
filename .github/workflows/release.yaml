@@ -1,0 +1,54 @@
+name: Create new release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # Nothing after the checkout needs the token, so it stays out of
+      # .git/config.
+      - name: Check out the repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      # Same flags as the Dockerfile: CGO off, giving a static, self-contained
+      # binary.
+      - name: Build (amd64)
+        env:
+          CGO_ENABLED: '0'
+          GOOS: linux
+          GOARCH: amd64
+        run: >
+          go build -trimpath -ldflags='-s -w'
+          -o "staan2tavily-${{ github.ref_name }}.linux-x86_64"
+          .
+
+      - run: file staan2tavily-*
+
+      - name: Write checksums
+        run: sha256sum staan2tavily-* > SHA256SUMS
+
+      # 0.x versions and pre-release tags such as v1.0.0-rc.1 are marked as
+      # pre-releases, so they are not shown as the latest release.
+      - name: Create release
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+        with:
+          files: |
+            staan2tavily-*
+            SHA256SUMS
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          prerelease: ${{ startsWith(github.ref_name, 'v0.') || contains(github.ref_name, '-') }}
