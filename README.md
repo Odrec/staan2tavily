@@ -11,13 +11,47 @@ A small service that offers a Tavily-compatible `POST /search` and `POST /extrac
 
 ## Running
 
+staan2tavily is in an early stage. Releases before 1.0 may change configuration and behaviour between minor versions.
+
+### Container image
+
+Images for linux/amd64 are published on GitHub's container registry:
+
 ```sh
-podman build -t staan2tavily .
 podman run --rm -p 8080:8080 \
   -e MAPPER_API_KEYS=librechat:<random key> \
   -e STAAN_API_KEY=<staan key> \
-  staan2tavily
+  ghcr.io/virtuos/staan2tavily:v0.1.0
 ```
+
+| Tag | Contents |
+| --- | --- |
+| `:v0.1.0` | Exactly that release |
+| `:0.1` | The latest release of 0.1.x |
+| `:main` | The latest commit on `main`, untested beyond CI |
+
+### Binary
+
+Each [release](https://github.com/virtUOS/staan2tavily/releases) has a static linux/amd64 binary and a `SHA256SUMS` file:
+
+```sh
+curl -fLO https://github.com/virtUOS/staan2tavily/releases/download/v0.1.0/staan2tavily-v0.1.0.linux-x86_64
+curl -fLO https://github.com/virtUOS/staan2tavily/releases/download/v0.1.0/SHA256SUMS
+sha256sum -c SHA256SUMS
+chmod +x staan2tavily-v0.1.0.linux-x86_64
+MAPPER_API_KEYS=librechat:<random key> STAAN_API_KEY=<staan key> \
+  ./staan2tavily-v0.1.0.linux-x86_64
+```
+
+### From source
+
+```sh
+podman build -t staan2tavily .
+```
+
+or, with Go installed, `CGO_ENABLED=0 go build .`
+
+### Operation
 
 Run one replica only: the cache lives in the process.
 
