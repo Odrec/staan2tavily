@@ -6,7 +6,7 @@ A small service that offers a Tavily-compatible `POST /search` and `POST /extrac
 
 - `/search` calls Staan's web search in AI mode. One call returns query-relevant passages and the full page for each result. The passages become the result `content`. Passages and full page are kept in a short-lived in-memory cache.
 - `/extract` answers from that cache. Only on a cache miss does it fetch the page itself, with protection against requests to internal addresses.
-- By default `/extract` returns only the relevant passages. LibreChat without a reranker shows the model only the first few chunks of each page, so these should be the relevant ones. See `EXTRACT_CONTENT_MODE`.
+- By default `/extract` returns only the relevant passages; `EXTRACT_CONTENT_MODE=full` returns the full page instead. In LibreChat the passages already reach the model through the search results, see "What the model sees" below.
 - Image and news searches, which LibreChat sends alongside the main search, are answered with empty results without calling Staan, because each would cost credits.
 
 ## Running
@@ -80,8 +80,6 @@ Other endpoints:
 TAVILY_API_KEY=<the client key for LibreChat>
 TAVILY_SEARCH_URL=http://staan2tavily:8080/search
 TAVILY_EXTRACT_URL=http://staan2tavily:8080/extract
-# optional, see "How much of each page the model sees" below
-SEARCH_CHUNK_SIZE=1000
 ```
 
 `librechat.yaml`:
@@ -106,27 +104,23 @@ webSearch:
 - `maxResults: 10` because Staan always returns and bills 10 results.
 - `scraperTimeout: 15000` leaves enough time for local fetches. `EXTRACT_TIMEOUT` (12 s) stays below it.
 
-### How much of each page the model sees
+### What the model sees
 
-Without a reranker, LibreChat does not pass the extracted page to the model. It first collapses blank lines, then splits the page into chunks of 150 characters, keeps the first 5 and widens each by about 300 characters. These highlights overlap heavily, so the model sees only about the first 1,000 characters of each page.
+For each web search, LibreChat gives the model one tool result with two parts per search result:
 
-Staan's passages are long, often close to 1,000 characters each. With LibreChat's defaults, the model therefore sees roughly the first passage of each page; the others are cut off.
+- **Summary:** the `content` of the `/search` result. staan2tavily puts all of Staan's passages for the result there, for all 10 results. This text is passed on unchanged.
+- **Highlights:** only for the extracted pages. Without a reranker, LibreChat collapses blank lines in the extracted page, splits it into chunks of 150 characters, keeps the first 5 and widens each by about 300 characters. The highlights overlap heavily and cover only about the first 1,000 characters of the page.
 
-LibreChat reads the chunk size from its environment: `SEARCH_CHUNK_SIZE` (default 150), `SEARCH_CHUNK_OVERLAP` (default 50) and `SEARCH_MAX_CONTENT_LENGTH` (default 50,000). They go in LibreChat's `.env`; there are no `librechat.yaml` options for them. Measured on sample pages:
-
-| `SEARCH_CHUNK_SIZE` | Characters from the start of the page the model sees | Characters sent per page |
-| --- | --- | --- |
-| 150 (default) | about 800–1,000 | about 3,300 |
-| 400 | about 1,600–2,000 | about 4,800 |
-| 1000 | about 3,900–4,900 (all 5 passages in `relevant` mode) | about 7,200 |
+In a test with LibreChat v0.8.9 one search produced about 36,000 characters of tool result: 64% summaries, 29% highlights. So the passages reach the model through the summaries, and the chunking limit does not hold them back.
 
 Consequences:
 
-- With `SEARCH_CHUNK_SIZE=1000` and `EXTRACT_CONTENT_MODE=relevant`, the model gets all of Staan's passages. This costs about twice the input tokens per search.
-- With LibreChat's default chunk size, `STAAN_MAX_SNIPPETS=1` or `2` loses nothing and makes the search results shorter.
-- With the default chunk size, `relevant-first` shows the model the same text as `relevant`, because the full page comes after the cut-off.
+- With `EXTRACT_CONTENT_MODE=relevant` (the default), the highlights mostly repeat the beginning of the passages the model already has from the summaries.
+- With `EXTRACT_CONTENT_MODE=full`, the highlights add the beginning of each page as new context. In the test this was the only configuration that gave one detail right (an extended deadline), but with 5 questions and one run each that may be chance.
+- LibreChat's chunk size can be raised with `SEARCH_CHUNK_SIZE` (default 150) in LibreChat's `.env`; `SEARCH_CHUNK_OVERLAP` (default 50) and `SEARCH_MAX_CONTENT_LENGTH` (default 50,000) work the same way, and there are no `librechat.yaml` options for them. With 1000 the highlights cover about 4,000–5,000 characters per page, which roughly doubles the tool result. The test showed no better answers for it, so the default is fine.
+- Every web search the model makes is one Staan call. The model often searches twice per question.
 
-These figures come from `@librechat/agents` on `main` as of December 2026. If LibreChat changes its chunking or a reranker is configured, consider `EXTRACT_CONTENT_MODE=full`.
+The test compared `relevant` and `full` with chunk sizes 150 and 1000, on 5 questions each (university topics, current events, a technical question). Answer quality differed less between configurations than between runs of the model. The test setup is in [deploy/librechat-test/](deploy/librechat-test/). These observations come from `@librechat/agents` and LibreChat v0.8.9 as of December 2026.
 
 ## Evaluation
 
