@@ -28,3 +28,20 @@ func marketFor(country, def string) string {
 	}
 	return def
 }
+
+// searchMarket picks the Staan market for a search. A known country wins.
+// Without one, def is used, unless fromQuery is set and the query is clearly
+// in another language than def. Staan returns pages only in its market's
+// language, LibreChat sends no country, and models search in English as
+// often as in German.
+func searchMarket(country, query, def string, fromQuery bool) string {
+	if m := marketFor(country, ""); m != "" {
+		return m
+	}
+	if fromQuery {
+		if lang := queryLanguage(query); lang != "" && !strings.HasPrefix(def, lang+"-") {
+			return languageMarkets[lang]
+		}
+	}
+	return def
+}

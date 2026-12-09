@@ -111,7 +111,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	limit := s.maxResults(req.MaxResults)
-	sreq := s.staanRequest(query, marketFor(req.Country, s.cfg.StaanMarket))
+	sreq := s.staanRequest(query, searchMarket(req.Country, query, s.cfg.StaanMarket, s.cfg.StaanMarketFromQuery))
 	sreq.IncludeDomains, sreq.ExcludeDomains = include, exclude
 
 	searchID, results, err := s.searchPages(r, sreq, limit)

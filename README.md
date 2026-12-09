@@ -69,6 +69,7 @@ All settings are environment variables.
 | `STAAN_BASE_URL` | `https://api.staan.ai` | Staan base URL |
 | `STAAN_MODE` | `ai` | `ai` (passages and full page) or `search` (plain search, no passages) |
 | `STAAN_MARKET` | `de-de` | Market used when the request has no known `country` |
+| `STAAN_MARKET_FROM_QUERY` | `true` | Without a known `country`, search the `en-us` market for a query that is clearly English and `de-de` for one that is clearly German. Staan returns pages only in the market's language, and LibreChat sends no `country` |
 | `STAAN_MAX_SNIPPETS` | `5` | Passages per result (1 to 10) |
 | `STAAN_MIN_SCORE` | `0.1` | Minimum passage score |
 | `STAAN_TIMEOUT` | `13s` | Timeout for Staan calls. Stays below LibreChat's 15 s search timeout, so clients get a proper error. In AI mode Staan fetches the result pages live, so one slow website can delay the whole answer |
